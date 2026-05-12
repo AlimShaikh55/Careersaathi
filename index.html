@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CareerPath - Maharashtra Students</title>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- ========== LOGIN SCREEN ========== -->
+        <div id="loginScreen" class="screen active">
+            <div class="auth-container">
+                <div class="auth-logo">🎓</div>
+                <h1 class="auth-title">CareerPath</h1>
+                <p class="auth-subtitle">Find your perfect career in Maharashtra</p>
+                
+                <div class="card">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="loginEmail" class="form-input" placeholder="student@example.com" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" autocomplete="current-password">
+                    </div>
+                    <div id="loginError" class="error-text"></div>
+                    <button id="loginBtn" class="btn btn-primary">
+                        <span class="btn-text">Login</span>
+                        <span class="btn-loader" style="display:none;">⏳</span>
+                    </button>
+                    <p class="text-center mt-16">
+                        Don't have an account? <span class="link" id="showSignupLink">Sign Up</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== SIGNUP SCREEN ========== -->
+        <div id="signupScreen" class="screen">
+            <div class="auth-container">
+                <div class="auth-logo">📝</div>
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Start your career journey today</p>
+                
+                <div class="card">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="signupEmail" class="form-input" placeholder="student@example.com" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="signupPassword" class="form-input" placeholder="Min 6 characters" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" id="signupConfirm" class="form-input" placeholder="Re-enter password" autocomplete="new-password">
+                    </div>
+                    <div id="signupError" class="error-text"></div>
+                    <button id="signupBtn" class="btn btn-primary">
+                        <span class="btn-text">Create Account</span>
+                        <span class="btn-loader" style="display:none;">⏳</span>
+                    </button>
+                    <p class="text-center mt-16">
+                        Already have an account? <span class="link" id="showLoginLink">Login</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== MAIN APP SCREEN ========== -->
+        <div id="mainScreen" class="screen">
+            <!-- Header -->
+            <div class="app-header">
+                <div class="header-left">
+                    <span class="header-logo">🎓</span>
+                    <div>
+                        <h2 class="header-title">CareerPath</h2>
+                        <span id="userEmail" class="header-email"></span>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="nav-bar">
+                <button class="nav-btn active" data-tab="home">🏠 Home</button>
+                <button class="nav-btn" data-tab="profile">👤 Profile</button>
+                <button class="nav-btn" data-tab="passion">❤️ Passion</button>
+                <button class="nav-btn" data-tab="quiz">📝 Quiz</button>
+                <button class="nav-btn" data-tab="careers">🎯 Careers</button>
+                <button class="nav-btn" data-tab="saved">⭐ Saved</button>
+            </nav>
+
+            <!-- Home Tab -->
+            <div id="homeTab" class="tab-content">
+                <div class="card">
+                    <h3 class="card-title">Welcome! 🎉</h3>
+                    <p class="text-secondary" id="welcomeMessage">Complete your profile to get personalized career recommendations.</p>
+                    <button class="btn btn-primary mt-12" onclick="App.showTab('profile')">Complete Profile →</button>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Quick Overview</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-number" id="statsSaved">0</span>
+                            <span class="stat-label">Saved Careers</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="statsPassions">0</span>
+                            <span class="stat-label">Passions</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="statsQuiz">-</span>
+                            <span class="stat-label">Quiz Status</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profileTab" class="tab-content" style="display:none;">
+                <div class="card">
+                    <h3 class="card-title">📚 Academic Details</h3>
+                    <div class="form-group">
+                        <label class="form-label">Class *</label>
+                        <select id="profileClass" class="form-input">
+                            <option value="">Select Class</option>
+                            <option value="10th">10th Standard</option>
+                            <option value="12th Science">12th Science</option>
+                            <option value="12th Commerce">12th Commerce</option>
+                            <option value="12th Arts">12th Arts</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Marks/Range *</label>
+                        <input type="text" id="profileMarks" class="form-input" placeholder="e.g., 85%, 90+ percentile">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Area of Interest *</label>
+                        <textarea id="profileInterest" class="form-input form-textarea" placeholder="e.g., Technology, Medicine, Arts, Commerce, Engineering" rows="2"></textarea>
+                    </div>
+
+                    <h3 class="card-title mt-20">👤 Personal Details</h3>
+                    <div class="form-group">
+                        <label class="form-label">Father's Name *</label>
+                        <input type="text" id="fatherName" class="form-input" placeholder="Enter father's full name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Father's Occupation *</label>
+                        <input type="text" id="fatherOccupation" class="form-input" placeholder="e.g., Farmer, Business, Service">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label class="form-label">Mobile Number *</label>
+                            <input type="tel" id="mobileNumber" class="form-input" placeholder="10-digit number" maxlength="10">
+                        </div>
+                        <div class="form-group flex-1">
+                            <label class="form-label">WhatsApp Number</label>
+                            <input type="tel" id="whatsappNumber" class="form-input" placeholder="Optional" maxlength="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Social Category *</label>
+                        <select id="socialCategory" class="form-input">
+                            <option value="">Select Category</option>
+                            <option value="General">General</option>
+                            <option value="OBC">OBC</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                            <option value="NT">NT</option>
+                            <option value="VJNT">VJNT</option>
+                            <option value="SBC">SBC</option>
+                            <option value="EWS">EWS</option>
+                        </select>
+                    </div>
+
+                    <h3 class="card-title mt-20">📄 Documents Available</h3>
+                    <div class="checkbox-list">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="docAadhar">
+                            <span>Aadhar Card</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="docPAN">
+                            <span>PAN Card</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="docBank">
+                            <span>Bank Account</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="docCaste">
+                            <span>Caste Certificate</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="docIncome">
+                            <span>Income Certificate</span>
+                        </label>
+                    </div>
+
+                    <button id="saveProfileBtn" class="btn btn-primary mt-16">
+                        <span class="btn-text">💾 Save Complete Profile</span>
+                        <span class="btn-loader" style="display:none;">⏳ Saving...</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Passion Tab -->
+            <div id="passionTab" class="tab-content" style="display:none;">
+                <div class="card">
+                    <!-- Intro Screen -->
+                    <div id="passionIntroScreen">
+                        <div class="passion-intro">
+                            <div class="passion-icon">❤️</div>
+                            <h3 class="card-title">What is Passion?</h3>
+                            <div class="passion-explanation">
+                                <p><strong class="text-gold">Passion म्हणजे काय?</strong></p>
+                                <p>Passion म्हणजे असं काहीतरी जे करताना तुम्हाला खूप मजा येते. जेव्हा तुम्ही ते काम करता तेव्हा वेळ कसा जातो हे कळतच नाही.</p>
+                                <p><strong class="text-gold">उदाहरण:</strong></p>
+                                <p>• एखाद्याला चित्र काढायला आवडतं<br>
+                                • एखाद्याला गाड्या दुरुस्त करायला आवडतं<br>
+                                • एखाद्याला शेती किंवा झाडं लावायला आवडतं<br>
+                                • एखाद्याला नवीन गोष्टी शिकायला आवडतं</p>
+                                <p><strong class="text-gold">🎯 महत्त्वाचं:</strong></p>
+                                <p>तुमची passion ओळखली की तुम्हाला अशी career निवडता येईल जिथे तुम्ही रोज आनंदाने काम कराल!</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="Passion.showVideo()">📺 Watch Video (Marathi)</button>
+                            <button class="btn btn-secondary mt-8" onclick="Passion.showSelection()">✅ Select My Passions →</button>
+                        </div>
+                    </div>
+
+                    <!-- Video Screen -->
+                    <div id="passionVideoScreen" style="display:none;">
+                        <button class="btn btn-secondary btn-sm mb-12" onclick="Passion.backToIntro()">← Back</button>
+                        <h3 class="card-title">📺 Passion समजून घ्या</h3>
+                        <div class="video-container">
+                            <iframe id="youtubeVideo" src="https://www.youtube.com/embed/tndcxA7sT2E?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <p class="text-muted text-sm mt-8">या व्हिडिओ मध्ये तुम्हाला Passion बद्दल सोप्या भाषेत समजेल.</p>
+                        <button class="btn btn-primary" onclick="Passion.showSelection()">✅ आता Passion निवडा →</button>
+                    </div>
+
+                    <!-- Selection Screen -->
+                    <div id="passionSelectionScreen" style="display:none;">
+                        <button class="btn btn-secondary btn-sm mb-12" onclick="Passion.backToIntro()">← Back</button>
+                        <h3 class="card-title">❤️ तुमची Passion निवडा</h3>
+                        <p class="text-muted text-sm mb-12">जास्तीत जास्त 5 passions निवडता येतील. Category वर click करून options पहा.</p>
+                        
+                        <div id="passionCategories" class="passion-categories"></div>
+                        
+                        <div id="selectedPassionsBox" class="selected-passions-box">
+                            <h4 class="text-sm text-gold mb-8">तुमच्या निवडलेल्या Passions:</h4>
+                            <div id="selectedPassionsList" class="selected-passions-list">
+                                <p class="text-muted text-sm">अजून काही निवडले नाही</p>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="Passion.savePassions()">💾 Save My Passions</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Tab -->
+            <div id="quizTab" class="tab-content" style="display:none;">
+                <div class="card">
+                    <div class="quiz-progress">
+                        <div class="quiz-progress-text">
+                            <span id="quizProgressText" class="text-gold fw-600">Question 1/18</span>
+                            <span id="quizPercentText" class="text-muted text-sm">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="quizProgressBar" class="progress-fill" style="width:0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Start Screen -->
+                    <div id="quizStartScreen">
+                        <div class="quiz-intro">
+                            <div class="quiz-intro-icon">🎯</div>
+                            <h3 class="card-title">Discover Your Career Personality</h3>
+                            <p class="text-secondary">18 questions to find your ideal career path. Takes about 5 minutes.</p>
+                            <p class="text-muted text-sm">✅ 18 Questions &nbsp;|&nbsp; ⏱️ 5-7 mins &nbsp;|&nbsp; 🎯 Personalized results</p>
+                            <button class="btn btn-primary mt-16" onclick="Quiz.start()">🚀 Start Quiz</button>
+                        </div>
+                    </div>
+
+                    <!-- Question Screen -->
+                    <div id="quizQuestionScreen" style="display:none;">
+                        <div class="quiz-question-card">
+                            <div id="quizEmoji" class="quiz-emoji">💻</div>
+                            <div id="quizQuestionNum" class="text-gold text-sm fw-600">Question 1</div>
+                            <div id="quizQuestionText" class="quiz-question-text"></div>
+                        </div>
+                        <div id="quizOptions" class="quiz-options"></div>
+                        <div class="quiz-nav">
+                            <button id="quizBackBtn" class="btn btn-secondary btn-sm" onclick="Quiz.back()" style="display:none;">←</button>
+                            <button id="quizNextBtn" class="btn btn-primary flex-1" onclick="Quiz.next()" disabled>Next →</button>
+                        </div>
+                    </div>
+
+                    <!-- Results Screen -->
+                    <div id="quizResultsScreen" style="display:none;">
+                        <div class="quiz-results">
+                            <div class="quiz-results-icon">🎉</div>
+                            <h3 class="card-title">Quiz Complete!</h3>
+                            <div id="quizPersonalityResult" class="quiz-personality-card"></div>
+                            <button class="btn btn-primary" onclick="Quiz.viewRecommendations()">🎯 View Career Recommendations</button>
+                            <button class="btn btn-secondary mt-8" onclick="Quiz.reset()">🔄 Retake Quiz</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Careers Tab -->
+            <div id="careersTab" class="tab-content" style="display:none;">
+                <div class="card">
+                    <h3 class="card-title">Career Recommendations</h3>
+                    <p class="text-secondary mb-12">Based on your profile, interests, and quiz results</p>
+                    <button class="btn btn-primary" onclick="Careers.getRecommendations()">🔍 Get Recommendations</button>
+                </div>
+                <div id="careersList"></div>
+            </div>
+
+            <!-- Saved Tab -->
+            <div id="savedTab" class="tab-content" style="display:none;">
+                <h3 class="card-title">⭐ Saved Careers</h3>
+                <div id="savedCareersList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- College Modal -->
+    <div id="collegeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="text-gold">🎓 Top Colleges</h2>
+                <button class="btn btn-sm btn-secondary" onclick="App.closeModal()">✕ Close</button>
+            </div>
+            <div id="collegeList"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/passion.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/careers.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
